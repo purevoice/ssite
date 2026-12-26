@@ -1,65 +1,48 @@
-<section class="bp-widget">
+<div class="bp-widget">
   <h3>Recent Posts</h3>
+  <ul class="bp-recent-list">
+    {% for post in collections.posts | limit(10) %}
+      <li>
+        <a href="{{ post.url }}">
+          {{ post.data.title }}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
 
-  {% if collections.posts.length > 0 %}
-    <ol class="bp-recent-list">
-      {% for post in collections.posts | limit(10) %}
-        <li>
-          <a href="{{ post.url }}">
-            {{ post.data.title }}
-          </a>
-        </li>
-      {% endfor %}
-    </ol>
-  {% else %}
-    <p>
-      No posts published yet.
-    </p>
-  {% endif %}
-</section>
-
-<section class="bp-widget">
+<div class="bp-widget">
   <h3>Categories</h3>
-
-  <!--
-    Category links are placeholders for now.
-    When category archive pages are created, replace each /blog/ with the
-    canonical category URL.
-  -->
   <ul class="bp-category-list">
     <li>
-      <a href="/blog/">
+      <a href="#">
         <span>SEO Strategy &amp; Planning</span>
-        <span class="bp-category-arrow">&rarr;</span>
+        <span class="bp-category-arrow">→</span>
       </a>
     </li>
-
     <li>
-      <a href="/blog/">
+      <a href="#">
         <span>Technical &amp; On-Page SEO</span>
-        <span class="bp-category-arrow">&rarr;</span>
+        <span class="bp-category-arrow">→</span>
       </a>
     </li>
-
     <li>
-      <a href="/blog/">
+      <a href="#">
         <span>Keyword Research &amp; Content</span>
-        <span class="bp-category-arrow">&rarr;</span>
+        <span class="bp-category-arrow">→</span>
       </a>
     </li>
-
     <li>
-      <a href="/blog/">
+      <a href="#">
         <span>Local SEO &amp; Link Building</span>
-        <span class="bp-category-arrow">&rarr;</span>
+        <span class="bp-category-arrow">→</span>
       </a>
     </li>
-
     <li>
-      <a href="/blog/">
+      <a href="#">
         <span>SEO Performance &amp; Digital Marketing</span>
-        <span class="bp-category-arrow">&rarr;</span>
+        <span class="bp-category-arrow">→</span>
       </a>
     </li>
   </ul>
-</section>
+</div>
