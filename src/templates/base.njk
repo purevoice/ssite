@@ -37,15 +37,25 @@
   <script src="/assets/main.js" defer></script>
 </head>
 
-<body class="{{ bodyClass or '' }}{% if page.url == '/' %} home{% elif page.url == '/blog/' %} blog-list{% endif %}">
+{% set isBlogPage = bodyClass and "bp-page" in bodyClass %}
+
+<body class="{{ bodyClass or '' }}{% if page.url == '/' and not bodyClass %} home{% endif %}">
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  {% include "nav.njk" %}
+  {% if isBlogPage %}
+    {% include "nav-blog.njk" %}
+  {% else %}
+    {% include "nav.njk" %}
+  {% endif %}
 
   <main id="main-content">
     {{ content | safe }}
   </main>
 
-  {% include "footer.njk" ignore missing %}
+  {% if isBlogPage %}
+    {% include "footer-blog.njk" %}
+  {% else %}
+    {% include "footer.njk" %}
+  {% endif %}
 </body>
 </html>
