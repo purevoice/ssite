@@ -4,34 +4,50 @@ layout: base.njk
 
 {% set posts = collections.posts %}
 
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "SEO Blog",
+  "url": "{{ canonical or (site.url + page.url) }}",
+  "description": {{ description | dump }},
+  "inLanguage": "en-NG",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Sail Ranker",
+    "url": "{{ site.url }}/"
+  },
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": [
+      {% for post in posts %}
+      {
+        "@type": "ListItem",
+        "position": {{ loop.index }},
+        "url": "{{ site.url }}{{ post.url }}"
+      }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ]
+  }
+}
+</script>
+
 <div class="bp-shell">
   <div class="bp-layout">
-    <div class="bp-main">
-      <header class="bp-list-header">
-        <p class="bp-list-kicker">
-          Practical SEO Insights
-        </p>
-
-        <h1 class="bp-list-title">
-          SEO Blog
-        </h1>
-
+    <main class="bp-main">
+      <section class="bp-list-header">
+        <p class="bp-list-kicker">SEO Blog</p>
+        <h1 class="bp-list-title">Practical SEO Insights for Business Growth</h1>
         <p class="bp-list-dek">
-          Clear, useful guides on search strategy, technical SEO, keyword research,
-          content planning, local visibility, link building and measuring the SEO
-          results that actually connect to enquiries and revenue.
+          Clear, useful guides on search strategy, technical SEO, keyword research, content planning,
+          local visibility, link building and measuring the SEO results that actually connect to enquiries and revenue.
         </p>
-      </header>
+      </section>
 
       <div class="bp-list-toolbar">
-        <span>
-          Showing {{ posts.length }} post{% if posts.length != 1 %}s{% endif %}
-        </span>
-
+        <span>Showing {{ posts.length }} post{% if posts.length != 1 %}s{% endif %}</span>
         {% if posts.length > 0 %}
-          <span>
-            Updated {{ posts[0].date | monthYear }}
-          </span>
+          <span>Updated {{ posts[0].date | monthYear }}</span>
         {% endif %}
       </div>
 
@@ -49,7 +65,7 @@ layout: base.njk
           </article>
         {% endif %}
       </div>
-    </div>
+    </main>
 
     <aside class="bp-sidebar" aria-label="Blog sidebar">
       {% include "sidebar.njk" %}
