@@ -4308,4 +4308,99 @@ body.bp-page img {
   text-decoration-color: var(--bp-yellow);
 }
 
+/* =========================================================
+   COMPATIBILITY PATCH
+   For Markdown-generated tables, blockquotes and quick answers
+   ========================================================= */
+
+.quick-answer,
+.bp-quick-answer {
+  background: var(--bp-cream);
+  border: 1px solid rgba(255, 210, 63, 0.45);
+  border-left: 5px solid var(--bp-yellow);
+  border-radius: 18px;
+  padding: 18px 20px;
+  margin: 0 0 24px;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--bp-text);
+}
+
+.quick-answer strong,
+.bp-quick-answer strong {
+  color: var(--bp-ink);
+}
+
+.bp-body table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  margin: 0 0 24px;
+  font-size: 0.96rem;
+  background: var(--bp-white);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--bp-line);
+}
+
+.bp-body th,
+.bp-body td {
+  padding: 14px 15px;
+  border-bottom: 1px solid var(--bp-line);
+  text-align: left;
+  vertical-align: top;
+  color: var(--bp-text);
+}
+
+.bp-body th {
+  background: var(--bp-cream-2);
+  font-family: var(--bp-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(16, 26, 44, 0.68);
+  font-weight: 600;
+}
+
+.bp-body tr:last-child td {
+  border-bottom: 0;
+}
+
+.bp-body blockquote {
+  margin: 28px 0;
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: var(--bp-navy);
+  color: #fff;
+  font-family: var(--bp-font-display);
+  font-size: 1.18rem;
+  line-height: 1.45;
+  position: relative;
+  overflow: hidden;
+}
+
+.bp-body blockquote p {
+  margin: 0;
+  color: #fff;
+}
+
+.bp-body blockquote::before {
+  content: "\201C";
+  position: absolute;
+  right: 18px;
+  top: 4px;
+  font-size: 5rem;
+  line-height: 1;
+  color: rgba(255, 210, 63, 0.18);
+  font-family: Georgia, serif;
+}
+
+@media (max-width: 760px) {
+  .bp-body table {
+    min-width: 100%;
+    display: block;
+    overflow-x: auto;
+  }
+}
+
 /* =
