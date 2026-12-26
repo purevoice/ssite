@@ -2,210 +2,126 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
-const SITE_URL = "https://seoagencyinlagos.com";
-const SRC_DIR = path.join(__dirname, "src");
+const SITE_URL = process.env.SITE_URL || "https://seoagencyinlagos.com";
 const DIST_DIR = path.join(__dirname, "dist");
+const ASSETS_DIR = path.join(__dirname, "src", "assets");
 
-/**
- * Parse very simple front matter.
- * This is only used for sitemap generation, not for rendering.
- */
-function parseFrontmatter(raw) {
-  const normalized = String(raw || "").replace(/^\uFEFF/, "");
+const IS_PRODUCTION =
+  !process.env.CONTEXT || process.env.CONTEXT === "production";
 
-  if (!normalized.startsWith("---")) {
-    return {};
-  }
+let sitemapPages = [];
 
-  const endIndex = normalized.indexOf("\n---", 3);
-
-  if (endIndex === -1) {
-    return {};
-  }
-
-  const block = normalized.slice(3, endIndex).trim();
-  const data = {};
-
-  for (const line of block.split("\n")) {
-    const match = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-
-    if (!match) {
-      continue;
-    }
-
-    const key = match[1].trim();
-    let value = match[2].trim();
-
-    // Remove surrounding quotes if present
-    value = value.replace(/^["']|["']$/g, "");
-
-    data[key] = value;
-  }
-
-  return data;
-}
-
-function getDateValue(value) {
+function toIsoDate(value) {
   if (!value) {
-    return null;
-  }
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return date;
-}
-
-function getLastModifiedDate(frontmatter, sourcePath, htmlPath) {
-  const candidate = frontmatter.lastmod || frontmatter.date;
-  const date = getDateValue(candidate);
-
-  if (date) {
-    return date.toISOString().split("T")[0];
-  }
-
-  const statPath = sourcePath && fs.existsSync(sourcePath)
-    ? sourcePath
-    : htmlPath;
-
-  try {
-    return fs.statSync(statPath).mtime.toISOString().split("T")[0];
-  } catch {
     return new Date().toISOString().split("T")[0];
   }
-}
 
-function findSourceFile(urlPath) {
-  if (urlPath === "/") {
-    return path.join(SRC_DIR, "index.njk");
+  const date = value instanceof Date ? value : new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return new Date().toISOString().split("T")[0];
   }
 
-  const slug = urlPath.replace(/^\/+|\/+$/g, "");
-
-  const candidates = [
-    `${slug}.md`,
-    `${slug}.njk`,
-    `${slug}.html`,
-    path.join(slug, "index.md"),
-    path.join(slug, "index.njk"),
-    path.join(slug, "index.html"),
-  ];
-
-  for (const candidate of candidates) {
-    const filePath = path.join(SRC_DIR, candidate);
-
-    if (fs.existsSync(filePath)) {
-      return filePath;
-    }
-  }
-
-  return null;
+  return date.toISOString().split("T")[0];
 }
 
-function shouldIncludeInSitemap(frontmatter) {
-  if (frontmatter.sitemap === false || frontmatter.sitemap === "false") {
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function isTrue(value) {
+  return value === true || value === "true";
+}
+
+function isFalse(value) {
+  return value === false || value === "false";
+}
+
+function shouldIncludeInSitemap(item) {
+  if (!item || !item.url) {
     return false;
   }
 
-  if (frontmatter.noindex === true || frontmatter.noindex === "true") {
+  const data = item.data || {};
+
+  if (isTrue(data.draft)) {
+    return false;
+  }
+
+  if (isFalse(data.sitemap)) {
+    return false;
+  }
+
+  if (isTrue(data.noindex)) {
+    return false;
+  }
+
+  const inputPath = String(item.inputPath || "").split(path.sep).join("/");
+
+  if (inputPath.includes("/templates/")) {
+    return false;
+  }
+
+  if (inputPath.includes("/assets/")) {
     return false;
   }
 
   return true;
 }
 
-function walkForIndexHtmlFiles(dir) {
-  let results = [];
+function writeSitemapAndRobots() {
+  fs.mkdirSync(DIST_DIR, { recursive: true });
 
-  if (!fs.existsSync(dir)) {
-    return results;
-  }
+  const robotsTxt = IS_PRODUCTION
+    ? `User-agent: *
+Allow: /
 
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
+Sitemap: ${SITE_URL}/sitemap.xml
+`
+    : `User-agent: *
+Disallow: /
+`;
 
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
+  fs.writeFileSync(path.join(DIST_DIR, "robots.txt"), robotsTxt);
 
-    if (entry.isDirectory()) {
-      results = results.concat(walkForIndexHtmlFiles(fullPath));
-    } else if (entry.isFile() && entry.name === "index.html") {
-      results.push(fullPath);
-    }
-  }
-
-  return results;
-}
-
-function generateSitemapAndRobots() {
-  if (!fs.existsSync(DIST_DIR)) {
+  if (!IS_PRODUCTION) {
     return;
   }
 
-  const htmlFiles = walkForIndexHtmlFiles(DIST_DIR).sort();
-  const urls = [];
+  const uniquePages = [];
+  const seen = new Set();
 
-  for (const htmlPath of htmlFiles) {
-    const relDir = path.relative(DIST_DIR, path.dirname(htmlPath));
+  for (const page of sitemapPages) {
+    const loc = String(page.loc || "").trim();
 
-    // Skip assets folders if any index.html appears there
-    if (relDir.startsWith("assets")) {
+    if (!loc || seen.has(loc)) {
       continue;
     }
 
-    const urlPath = relDir
-      ? `/${relDir.split(path.sep).join("/")}/`
-      : "/";
+    seen.add(loc);
 
-    const sourcePath = findSourceFile(urlPath);
-
-    let frontmatter = {};
-
-    if (sourcePath) {
-      try {
-        const raw = fs.readFileSync(sourcePath, "utf8");
-        frontmatter = parseFrontmatter(raw);
-      } catch {
-        frontmatter = {};
-      }
-    }
-
-    if (!shouldIncludeInSitemap(frontmatter)) {
-      continue;
-    }
-
-    const lastmod = getLastModifiedDate(frontmatter, sourcePath, htmlPath);
-
-    let changefreq = "monthly";
-    let priority = "0.7";
-
-    if (urlPath === "/") {
-      changefreq = "weekly";
-      priority = "1.0";
-    } else if (urlPath === "/blog/") {
-      changefreq = "weekly";
-      priority = "0.8";
-    }
-
-    urls.push({
-      loc: `${SITE_URL}${urlPath}`,
-      lastmod,
-      changefreq,
-      priority,
+    uniquePages.push({
+      loc,
+      lastmod: String(page.lastmod || toIsoDate()).trim(),
+      changefreq: String(page.changefreq || "monthly").trim(),
+      priority: String(page.priority || "0.7").trim(),
     });
   }
 
-  urls.sort((a, b) => a.loc.localeCompare(b.loc));
+  uniquePages.sort((a, b) => a.loc.localeCompare(b.loc));
 
-  const sitemapEntries = urls
+  const sitemapEntries = uniquePages
     .map(
-      (item) => `  <url>
-    <loc>${item.loc}</loc>
-    <lastmod>${item.lastmod}</lastmod>
-    <changefreq>${item.changefreq}</changefreq>
-    <priority>${item.priority}</priority>
+      (page) => `  <url>
+    <loc>${escapeXml(page.loc)}</loc>
+    <lastmod>${escapeXml(page.lastmod)}</lastmod>
+    <changefreq>${escapeXml(page.changefreq)}</changefreq>
+    <priority>${escapeXml(page.priority)}</priority>
   </url>`
     )
     .join("\n");
@@ -216,14 +132,7 @@ ${sitemapEntries}
 </urlset>
 `;
 
-  const robotsTxt = `User-agent: *
-Allow: /
-
-Sitemap: ${SITE_URL}/sitemap.xml
-`;
-
   fs.writeFileSync(path.join(DIST_DIR, "sitemap.xml"), sitemapXml);
-  fs.writeFileSync(path.join(DIST_DIR, "robots.txt"), robotsTxt);
 }
 
 /**
@@ -238,23 +147,124 @@ module.exports = function (eleventyConfig) {
       "Sail Ranker is a results-driven SEO agency in Lagos helping businesses rank higher on Google and turn search traffic into calls, enquiries and sales.",
   });
 
-  // Copy assets folder if it exists.
-  // Since input is src/, this copies src/assets/ to dist/assets/
-  if (fs.existsSync(path.join(SRC_DIR, "assets"))) {
-    eleventyConfig.addPassthroughCopy("assets");
+  /**
+   * FIX 1:
+   * Explicitly copy:
+   *
+   * src/assets/
+   *
+   * to:
+   *
+   * dist/assets/
+   *
+   * This ensures:
+   *
+   * /assets/styles.css
+   * /assets/main.js
+   *
+   * exist in the built site.
+   */
+  if (fs.existsSync(ASSETS_DIR)) {
+    eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
   }
 
-  // Posts collection
+  /**
+   * FIX 2:
+   * Only publish files that have an explicit permalink.
+   *
+   * This prevents accidental core files inside src/ from becoming public pages.
+   *
+   * Example:
+   * src/notes.md
+   * src/todo.md
+   * src/random-file.njk
+   *
+   * If they do not have:
+   *
+   * permalink: /something/
+   *
+   * they will not be written into dist/.
+   *
+   * Your pages/posts should therefore always include a manual permalink:
+   *
+   * permalink: /
+   * permalink: /blog/
+   * permalink: /link-building-strategies/
+   * permalink: /seo-company-in-nigeria/
+   */
+  eleventyConfig.addGlobalData("eleventyComputed", {
+    permalink: (data) => {
+      const value =
+        data && Object.prototype.hasOwnProperty.call(data, "permalink")
+          ? data.permalink
+          : undefined;
+
+      if (value === undefined || value === null || value === "") {
+        return false;
+      }
+
+      return value;
+    },
+  });
+
+  // Posts collection used by blog list, sidebar, related posts, etc.
   eleventyConfig.addCollection("posts", function (collectionApi) {
     return collectionApi
       .getFilteredByTag("post")
-      .filter((item) => !item.data.draft)
-      .sort((a, b) => b.date - a.date);
+      .filter((item) => item.url && !isTrue(item.data && item.data.draft))
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+  });
+
+  /**
+   * FIX 3:
+   * Sitemap collection.
+   *
+   * This uses Eleventy's final page URLs, so your custom permalinks are respected.
+   * It no longer depends on matching filename to URL.
+   */
+  eleventyConfig.addCollection("sitemap", function (collectionApi) {
+    const pages = collectionApi
+      .getAll()
+      .filter(shouldIncludeInSitemap)
+      .map((item) => {
+        const url = item.url;
+        const data = item.data || {};
+
+        let changefreq = "monthly";
+        let priority = "0.7";
+
+        if (url === "/") {
+          changefreq = "weekly";
+          priority = "1.0";
+        } else if (url === "/blog/") {
+          changefreq = "weekly";
+          priority = "0.8";
+        }
+
+        return {
+          loc: `${SITE_URL}${url}`,
+          lastmod: toIsoDate(data.lastmod || data.date || item.date),
+          changefreq,
+          priority,
+        };
+      });
+
+    sitemapPages = pages;
+
+    return pages;
   });
 
   // Date filter: Nov 2, 2026
   eleventyConfig.addFilter("readableDate", (value) => {
-    const date = getDateValue(value) || new Date();
+    const date = value instanceof Date ? value : new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return new Date().toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    }
 
     return date.toLocaleDateString("en-US", {
       month: "short",
@@ -265,7 +275,14 @@ module.exports = function (eleventyConfig) {
 
   // Month/year filter: November 2026
   eleventyConfig.addFilter("monthYear", (value) => {
-    const date = getDateValue(value) || new Date();
+    const date = value instanceof Date ? value : new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return new Date().toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+      });
+    }
 
     return date.toLocaleDateString("en-US", {
       month: "long",
@@ -296,9 +313,9 @@ module.exports = function (eleventyConfig) {
   });
 
   // Generate sitemap.xml and robots.txt after build
-  eleventyConfig.on("eleventy.after", async () => {
+  eleventyConfig.on("eleventy.after", () => {
     try {
-      generateSitemapAndRobots();
+      writeSitemapAndRobots();
     } catch (error) {
       console.error("Failed to generate sitemap/robots:", error);
     }
@@ -321,6 +338,9 @@ module.exports = function (eleventyConfig) {
  * node build.js --serve
  */
 if (require.main === module) {
+  // Clean previous build output so stale files do not remain in dist.
+  fs.rmSync(DIST_DIR, { recursive: true, force: true });
+
   const command = process.platform === "win32" ? "npx.cmd" : "npx";
 
   const args = [
