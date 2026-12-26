@@ -3,51 +3,89 @@ layout: base.njk
 ---
 
 {% set categoryLabel = category or (categories and categories[0]) or "SEO" %}
+{% set canonicalUrl = canonical or (site.url + page.url) %}
+{% set publishedDate = page.date | isoDateTime %}
+{% set modifiedDate = lastmod or page.date | isoDateTime %}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": {{ title | dump }},
+  "description": {{ description | dump }},
+  "datePublished": "{{ publishedDate }}",
+  "dateModified": "{{ modifiedDate }}",
+  "inLanguage": "en-NG",
+  "articleSection": {{ categoryLabel | dump }},
+  "keywords": {{ keywords | default("") | dump }},
+  "author": {
+    "@type": "Organization",
+    "name": "Sail Ranker",
+    "url": "{{ site.url }}/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Sail Ranker",
+    "url": "{{ site.url }}/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "{{ canonicalUrl }}"
+  }
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "{{ site.url }}/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "{{ site.url }}/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": {{ breadcrumbTitle or title | dump }},
+      "item": "{{ canonicalUrl }}"
+    }
+  ]
+}
+</script>
 
 <div class="bp-shell">
   <div class="bp-layout">
-    <div class="bp-main">
+    <main class="bp-main">
       <article class="bp-article">
         <nav class="bp-breadcrumb" aria-label="Breadcrumb">
           <ol>
-            <li>
-              <a href="/">Home</a>
-            </li>
-
-            <li>
-              <a href="/blog/">Blog</a>
-            </li>
-
-            <li>
-              <span aria-current="page">
-                {{ title }}
-              </span>
-            </li>
+            <li><a href="/">Home</a></li>
+            <li><a href="/blog/">Blog</a></li>
+            <li aria-current="page">{{ breadcrumbTitle or title }}</li>
           </ol>
         </nav>
 
         <header class="bp-header">
-          <h1 class="bp-title">
-            {{ title }}
-          </h1>
+          <h1 class="bp-title">{{ title }}</h1>
 
           <div class="bp-meta">
+            <span class="bp-meta-item">By {{ author or "Sail Ranker Editorial" }}</span>
+            <span class="bp-meta-dot" aria-hidden="true"></span>
             <span class="bp-meta-item">
-              By {{ author or "Sail Ranker Editorial" }}
+              <time datetime="{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>
             </span>
-
-            <span class="bp-meta-dot"></span>
-
-            <span class="bp-meta-item">
-              {{ page.date | readableDate }}
-            </span>
-
             {% if readTime %}
-              <span class="bp-meta-dot"></span>
-
-              <span class="bp-meta-item">
-                {{ readTime }}
-              </span>
+              <span class="bp-meta-dot" aria-hidden="true"></span>
+              <span class="bp-meta-item">{{ readTime }}</span>
             {% endif %}
           </div>
         </header>
@@ -59,16 +97,14 @@ layout: base.njk
 
       <section class="bp-related" aria-label="Related posts">
         <div class="bp-related-head">
-          <h2>
-            Related Posts
-          </h2>
+          <h2>Related Posts</h2>
         </div>
 
         {% include "related-grid.njk" %}
       </section>
-    </div>
+    </main>
 
-    <aside class="bp-sidebar" aria-label="Post sidebar">
+    <aside class="bp-sidebar" aria-label="Blog sidebar">
       {% include "sidebar.njk" %}
     </aside>
   </div>
