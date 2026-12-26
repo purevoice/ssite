@@ -3,15 +3,10 @@
     {% for relatedUrl in related %}
       {% for item in collections.posts %}
         {% if item.url == relatedUrl %}
-          <a class="bp-related-card" href="{{ item.url }}">
-            <h3 class="bp-related-title">
-              {{ item.data.title }}
-            </h3>
-
+          <a href="{{ item.url }}" class="bp-related-card">
+            <h3 class="bp-related-title">{{ item.data.title }}</h3>
             {% if item.data.description %}
-              <p class="bp-related-excerpt">
-                {{ item.data.description }}
-              </p>
+              <p class="bp-related-excerpt">{{ item.data.description }}</p>
             {% endif %}
           </a>
         {% endif %}
@@ -19,15 +14,10 @@
     {% endfor %}
   {% else %}
     {% for item in collections.posts | excludePage(page) | limit(4) %}
-      <a class="bp-related-card" href="{{ item.url }}">
-        <h3 class="bp-related-title">
-          {{ item.data.title }}
-        </h3>
-
+      <a href="{{ item.url }}" class="bp-related-card">
+        <h3 class="bp-related-title">{{ item.data.title }}</h3>
         {% if item.data.description %}
-          <p class="bp-related-excerpt">
-            {{ item.data.description }}
-          </p>
+          <p class="bp-related-excerpt">{{ item.data.description }}</p>
         {% endif %}
       </a>
     {% endfor %}
