@@ -1,41 +1,59 @@
 {% set category = post.data.category or (post.data.categories and post.data.categories[0]) or "SEO" %}
 
-<article class="post-card">
-  <div class="post-card__meta">
-    <span class="post-card__category">
+<article class="bp-post-item">
+  <div class="bp-post-top">
+    <a class="bp-post-cat" href="/blog/">
       {{ category }}
-    </span>
+    </a>
 
-    <span class="post-card__date">
-      {{ post.date | readableDate }}
-    </span>
-
-    {% if post.data.readTime %}
-      <span class="post-card__read">
-        {{ post.data.readTime }}
+    <div class="bp-post-meta">
+      <span>
+        {{ post.date | readableDate }}
       </span>
-    {% endif %}
+
+      <span class="bp-meta-dot"></span>
+
+      {% if post.data.readTime %}
+        <span>
+          {{ post.data.readTime }}
+        </span>
+      {% endif %}
+    </div>
   </div>
 
-  <h3>
+  <h2 class="bp-post-title">
     <a href="{{ post.url }}">
       {{ post.data.title }}
     </a>
-  </h3>
+  </h2>
 
   {% if post.data.description %}
-    <p class="post-card__excerpt">
+    <p class="bp-post-excerpt">
       {{ post.data.description }}
     </p>
   {% endif %}
 
-  <div class="post-card__footer">
-    <span class="post-card__author">
-      By {{ post.data.author or "Sail Ranker Editorial" }}
+  <div class="bp-post-footer">
+    <span class="bp-post-author">
+      {{ post.data.author or "Sail Ranker Editorial" }}
     </span>
 
-    <a class="post-card__link" href="{{ post.url }}">
+    <a class="bp-read-more" href="{{ post.url }}">
       Read Post
+
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14M13 6l6 6-6 6"></path>
+      </svg>
     </a>
   </div>
 </article>
