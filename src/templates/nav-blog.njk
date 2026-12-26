@@ -1,0 +1,101 @@
+<header class="bp-site-nav">
+  <div class="bp-site-nav-inner">
+    <a class="bp-logo" href="/" aria-label="Sail Ranker home">
+      <span class="bp-logo-mark">
+        <img src="/assets/logo.png" alt="Sail Ranker logo">
+      </span>
+
+      <span class="bp-logo-txt">
+        Sail <span class="bp-logo-accent">Ranker</span>
+      </span>
+    </a>
+
+    <ul class="bp-nav-links">
+      <li>
+        <a href="/#services">
+          Services
+        </a>
+      </li>
+
+      <li>
+        <a
+          href="/seo-company-in-nigeria/"
+          {% if page.url == '/seo-company-in-nigeria/' %}class="active"{% endif %}
+        >
+          SEO Company
+        </a>
+      </li>
+
+      <li>
+        <a
+          href="/blog/"
+          {% if page.url == '/blog/' or layout == 'post.njk' %}class="active"{% endif %}
+        >
+          Blog
+        </a>
+      </li>
+
+      <li>
+        <a href="/#pricing">
+          Pricing
+        </a>
+      </li>
+
+      <li>
+        <a href="/#report">
+          Free Consultation
+        </a>
+      </li>
+    </ul>
+
+    <button
+      class="bp-burger"
+      type="button"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="bp-mobile-menu"
+      data-bp-nav-toggle
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <div class="bp-dropdown" id="bp-mobile-menu">
+    <div class="bp-dropdown-inner">
+      <a class="bp-dropdown-link" href="/#services">
+        <span>Services</span>
+        <span class="idx">01</span>
+      </a>
+
+      <a
+        class="bp-dropdown-link"
+        href="/seo-company-in-nigeria/"
+        {% if page.url == '/seo-company-in-nigeria/' %}class="bp-dropdown-link active"{% endif %}
+      >
+        <span>SEO Company</span>
+        <span class="idx">02</span>
+      </a>
+
+      <a
+        class="bp-dropdown-link"
+        href="/blog/"
+        {% if page.url == '/blog/' or layout == 'post.njk' %}class="bp-dropdown-link active"{% endif %}
+      >
+        <span>Blog</span>
+        <span class="idx">03</span>
+      </a>
+
+      <a class="bp-dropdown-link" href="/#pricing">
+        <span>Pricing</span>
+        <span class="idx">04</span>
+      </a>
+
+      <a class="bp-dropdown-link" href="/#report">
+        <span>Free Consultation</span>
+        <span class="idx">05</span>
+      </a>
+    </div>
+  </div>
+</header>
