@@ -4,56 +4,72 @@ layout: base.njk
 
 {% set categoryLabel = category or (categories and categories[0]) or "SEO" %}
 
-<div class="post-layout">
-  <article class="post-content">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <span aria-hidden="true">/</span>
-      <a href="/blog/">Blog</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{{ title }}</span>
-    </nav>
+<div class="bp-shell">
+  <div class="bp-layout">
+    <div class="bp-main">
+      <article class="bp-article">
+        <nav class="bp-breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li>
+              <a href="/">Home</a>
+            </li>
 
-    <header class="post-header">
-      <p class="post-category">
-        {{ categoryLabel }}
-      </p>
+            <li>
+              <a href="/blog/">Blog</a>
+            </li>
 
-      <h1>
-        {{ title }}
-      </h1>
+            <li>
+              <span aria-current="page">
+                {{ title }}
+              </span>
+            </li>
+          </ol>
+        </nav>
 
-      <div class="post-meta">
-        <span class="post-meta__author">
-          By {{ author or "Sail Ranker Editorial" }}
-        </span>
+        <header class="bp-header">
+          <h1 class="bp-title">
+            {{ title }}
+          </h1>
 
-        <span class="post-meta__date">
-          {{ page.date | readableDate }}
-        </span>
+          <div class="bp-meta">
+            <span class="bp-meta-item">
+              By {{ author or "Sail Ranker Editorial" }}
+            </span>
 
-        {% if readTime %}
-          <span class="post-meta__read">
-            {{ readTime }}
-          </span>
-        {% endif %}
-      </div>
-    </header>
+            <span class="bp-meta-dot"></span>
 
-    <div class="post-body">
-      {{ content | safe }}
+            <span class="bp-meta-item">
+              {{ page.date | readableDate }}
+            </span>
+
+            {% if readTime %}
+              <span class="bp-meta-dot"></span>
+
+              <span class="bp-meta-item">
+                {{ readTime }}
+              </span>
+            {% endif %}
+          </div>
+        </header>
+
+        <div class="bp-body">
+          {{ content | safe }}
+        </div>
+      </article>
+
+      <section class="bp-related" aria-label="Related posts">
+        <div class="bp-related-head">
+          <h2>
+            Related Posts
+          </h2>
+        </div>
+
+        {% include "related-grid.njk" %}
+      </section>
     </div>
-  </article>
 
-  <aside class="post-sidebar" aria-label="Post sidebar">
-    {% include "sidebar.njk" %}
-  </aside>
+    <aside class="bp-sidebar" aria-label="Post sidebar">
+      {% include "sidebar.njk" %}
+    </aside>
+  </div>
 </div>
-
-<section class="related-posts" aria-label="Related posts">
-  <h2>
-    Related Posts
-  </h2>
-
-  {% include "related-grid.njk" %}
-</section>
