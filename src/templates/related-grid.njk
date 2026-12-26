@@ -1,41 +1,35 @@
-<div class="related-grid">
+<div class="bp-related-grid">
   {% if related and related.length > 0 %}
     {% for relatedUrl in related %}
       {% for item in collections.posts %}
         {% if item.url == relatedUrl %}
-          <article class="related-card">
-            <h3>
-              <a href="{{ item.url }}">
-                {{ item.data.title }}
-              </a>
+          <a class="bp-related-card" href="{{ item.url }}">
+            <h3 class="bp-related-title">
+              {{ item.data.title }}
             </h3>
 
             {% if item.data.description %}
-              <p>
+              <p class="bp-related-excerpt">
                 {{ item.data.description }}
               </p>
             {% endif %}
-          </article>
+          </a>
         {% endif %}
       {% endfor %}
     {% endfor %}
   {% else %}
-    {% for item in collections.posts %}
-      {% if item.url != page.url and loop.index <= 5 %}
-        <article class="related-card">
-          <h3>
-            <a href="{{ item.url }}">
-              {{ item.data.title }}
-            </a>
-          </h3>
+    {% for item in collections.posts | excludePage(page) | limit(4) %}
+      <a class="bp-related-card" href="{{ item.url }}">
+        <h3 class="bp-related-title">
+          {{ item.data.title }}
+        </h3>
 
-          {% if item.data.description %}
-            <p>
-              {{ item.data.description }}
-            </p>
-          {% endif %}
-        </article>
-      {% endif %}
+        {% if item.data.description %}
+          <p class="bp-related-excerpt">
+            {{ item.data.description }}
+          </p>
+        {% endif %}
+      </a>
     {% endfor %}
   {% endif %}
 </div>
