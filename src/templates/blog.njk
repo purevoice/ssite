@@ -4,59 +4,55 @@ layout: base.njk
 
 {% set posts = collections.posts %}
 
-<section class="section blog-header">
-  <div class="section__inner">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <span aria-hidden="true">/</span>
-      <span>SEO Blog</span>
-    </nav>
-
-    <p class="section__kicker">
-      Practical SEO Insights
-    </p>
-
-    <h1>
-      SEO Blog
-    </h1>
-
-    <p>
-      Practical SEO Insights for Business Growth
-    </p>
-
-    <p>
-      Clear, useful guides on search strategy, technical SEO, keyword research,
-      content planning, local visibility, link building and measuring the SEO
-      results that actually connect to enquiries and revenue.
-    </p>
-
-    <p class="post-count">
-      Showing {{ posts.length }} post{% if posts.length != 1 %}s{% endif %}
-
-      {% if posts.length > 0 %}
-        · Updated {{ posts[0].date | monthYear }}
-      {% endif %}
-    </p>
-  </div>
-</section>
-
-<div class="blog-layout">
-  <div class="blog-posts">
-    {% if posts.length > 0 %}
-      {% for post in posts %}
-        {% include "post-card.njk" %}
-      {% endfor %}
-    {% else %}
-      <article class="post-card">
-        <h2>No posts published yet</h2>
-        <p>
-          New SEO guides are coming soon.
+<div class="bp-shell">
+  <div class="bp-layout">
+    <div class="bp-main">
+      <header class="bp-list-header">
+        <p class="bp-list-kicker">
+          Practical SEO Insights
         </p>
-      </article>
-    {% endif %}
-  </div>
 
-  <aside class="blog-sidebar" aria-label="Blog sidebar">
-    {% include "sidebar.njk" %}
-  </aside>
+        <h1 class="bp-list-title">
+          SEO Blog
+        </h1>
+
+        <p class="bp-list-dek">
+          Clear, useful guides on search strategy, technical SEO, keyword research,
+          content planning, local visibility, link building and measuring the SEO
+          results that actually connect to enquiries and revenue.
+        </p>
+      </header>
+
+      <div class="bp-list-toolbar">
+        <span>
+          Showing {{ posts.length }} post{% if posts.length != 1 %}s{% endif %}
+        </span>
+
+        {% if posts.length > 0 %}
+          <span>
+            Updated {{ posts[0].date | monthYear }}
+          </span>
+        {% endif %}
+      </div>
+
+      <div class="bp-post-list">
+        {% if posts.length > 0 %}
+          {% for post in posts %}
+            {% include "post-card.njk" %}
+          {% endfor %}
+        {% else %}
+          <article class="bp-post-item">
+            <h2 class="bp-post-title">No posts published yet</h2>
+            <p class="bp-post-excerpt">
+              New SEO guides are coming soon.
+            </p>
+          </article>
+        {% endif %}
+      </div>
+    </div>
+
+    <aside class="bp-sidebar" aria-label="Blog sidebar">
+      {% include "sidebar.njk" %}
+    </aside>
+  </div>
 </div>
