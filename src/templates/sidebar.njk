@@ -1,0 +1,64 @@
+<div class="sidebar">
+  <section class="sidebar__section">
+    <h4>Recent Posts</h4>
+
+    {% if collections.posts.length > 0 %}
+      <ul class="sidebar__list">
+        {% for post in collections.posts | limit(10) %}
+          <li>
+            <a href="{{ post.url }}">
+              {{ post.data.title }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>
+        No posts published yet.
+      </p>
+    {% endif %}
+  </section>
+
+  <section class="sidebar__section">
+    <h4>Categories</h4>
+
+    <!--
+      Category links are placeholders for now.
+      When category archive pages are created, replace each "#" with the
+      canonical category URL, for example:
+
+      /category/seo-strategy-planning/
+    -->
+    <ul class="sidebar__list sidebar__list--categories">
+      <li>
+        <a href="#">
+          SEO Strategy &amp; Planning
+        </a>
+      </li>
+
+      <li>
+        <a href="#">
+          Technical &amp; On-Page SEO
+        </a>
+      </li>
+
+      <li>
+        <a href="#">
+          Keyword Research &amp; Content
+        </a>
+      </li>
+
+      <li>
+        <a href="#">
+          Local SEO &amp; Link Building
+        </a>
+      </li>
+
+      <li>
+        <a href="#">
+          SEO Performance &amp; Digital Marketing
+        </a>
+      </li>
+    </ul>
+  </section>
+</div>

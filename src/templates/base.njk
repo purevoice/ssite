@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  {% set metaTitle = title or site.name %}
+  {% set metaDescription = description or site.description %}
+  {% set pagePath = page.url if page.url else "/" %}
+  {% set canonicalUrl = canonical | default(site.url + pagePath) %}
+  {% set ogImage = ogImage | default("/assets/logo.png") %}
+
+  <title>{{ metaTitle }}</title>
+  <meta name="description" content="{{ metaDescription }}">
+
+  {% if noindex %}
+    <meta name="robots" content="noindex">
+  {% endif %}
+
+  <link rel="canonical" href="{{ canonicalUrl }}">
+
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:title" content="{{ metaTitle }}">
+  <meta property="og:description" content="{{ metaDescription }}">
+  <meta property="og:url" content="{{ canonicalUrl }}">
+  <meta property="og:type" content="{{ ogType | default('website') }}">
+  <meta property="og:image" content="{{ site.url + ogImage }}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ metaTitle }}">
+  <meta name="twitter:description" content="{{ metaDescription }}">
+  <meta name="twitter:image" content="{{ site.url + ogImage }}">
+
+  <link rel="icon" href="/assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="/assets/styles.css">
+
+  <script src="/assets/main.js" defer></script>
+</head>
+
+<body class="{{ bodyClass or '' }}{% if page.url == '/' %} home{% elif page.url == '/blog/' %} blog-list{% endif %}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  {% include "nav.njk" %}
+
+  <main id="main-content">
+    {{ content | safe }}
+  </main>
+
+  {% include "footer.njk" ignore missing %}
+</body>
+</html>

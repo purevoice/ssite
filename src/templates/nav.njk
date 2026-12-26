@@ -1,0 +1,71 @@
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-logo" href="/" aria-label="Sail Ranker home">
+      <img
+        src="/assets/logo.png"
+        alt="Sail Ranker"
+        width="140"
+        height="32"
+      >
+      <span class="site-logo__text">Sail Ranker</span>
+    </a>
+
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="primary-navigation"
+      data-nav-toggle
+    >
+      Menu
+    </button>
+
+    <nav
+      id="primary-navigation"
+      class="site-nav"
+      aria-label="Primary navigation"
+    >
+      <ul class="site-nav__list">
+        <li class="site-nav__item">
+          <a href="/#outcomes">Why SEO</a>
+        </li>
+
+        <li class="site-nav__item">
+          <a href="/#process">Process</a>
+        </li>
+
+        <li class="site-nav__item">
+          <a href="/#pricing">Pricing</a>
+        </li>
+
+        <li class="site-nav__item">
+          <a
+            href="/seo-company-in-nigeria/"
+            {% if page.url == '/seo-company-in-nigeria/' %}aria-current="page"{% endif %}
+          >
+            SEO Services
+          </a>
+        </li>
+
+        <li class="site-nav__item">
+          <a
+            href="/blog/"
+            {% if page.url == '/blog/' %}aria-current="page"{% endif %}
+          >
+            SEO Blog
+          </a>
+        </li>
+
+        <li class="site-nav__item">
+          <a href="/#faq">FAQ</a>
+        </li>
+
+        <li class="site-nav__item site-nav__item--cta">
+          <a class="button" href="/#report">
+            Free Consultation
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>

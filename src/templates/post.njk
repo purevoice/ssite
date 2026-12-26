@@ -1,0 +1,59 @@
+---
+layout: base.njk
+---
+
+{% set categoryLabel = category or (categories and categories[0]) or "SEO" %}
+
+<div class="post-layout">
+  <article class="post-content">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ title }}</span>
+    </nav>
+
+    <header class="post-header">
+      <p class="post-category">
+        {{ categoryLabel }}
+      </p>
+
+      <h1>
+        {{ title }}
+      </h1>
+
+      <div class="post-meta">
+        <span class="post-meta__author">
+          By {{ author or "Sail Ranker Editorial" }}
+        </span>
+
+        <span class="post-meta__date">
+          {{ page.date | readableDate }}
+        </span>
+
+        {% if readTime %}
+          <span class="post-meta__read">
+            {{ readTime }}
+          </span>
+        {% endif %}
+      </div>
+    </header>
+
+    <div class="post-body">
+      {{ content | safe }}
+    </div>
+  </article>
+
+  <aside class="post-sidebar" aria-label="Post sidebar">
+    {% include "sidebar.njk" %}
+  </aside>
+</div>
+
+<section class="related-posts" aria-label="Related posts">
+  <h2>
+    Related Posts
+  </h2>
+
+  {% include "related-grid.njk" %}
+</section>

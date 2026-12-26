@@ -1,0 +1,41 @@
+<div class="related-grid">
+  {% if related and related.length > 0 %}
+    {% for relatedUrl in related %}
+      {% for item in collections.posts %}
+        {% if item.url == relatedUrl %}
+          <article class="related-card">
+            <h3>
+              <a href="{{ item.url }}">
+                {{ item.data.title }}
+              </a>
+            </h3>
+
+            {% if item.data.description %}
+              <p>
+                {{ item.data.description }}
+              </p>
+            {% endif %}
+          </article>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+  {% else %}
+    {% for item in collections.posts %}
+      {% if item.url != page.url and loop.index <= 5 %}
+        <article class="related-card">
+          <h3>
+            <a href="{{ item.url }}">
+              {{ item.data.title }}
+            </a>
+          </h3>
+
+          {% if item.data.description %}
+            <p>
+              {{ item.data.description }}
+            </p>
+          {% endif %}
+        </article>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+</div>
